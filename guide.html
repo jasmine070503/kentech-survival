@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>신입생 가이드 | 켄텍에서 살아남기</title>
+  <meta name="description" content="켄텍 6기 신입생을 위한 선택 기반 대학생활 시뮬레이션">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="guide">
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="logo" href="index.html">켄텍에서 <span>살아남기</span></a>
+      <div class="nav-links">
+        <a href="index.html" data-page="home">홈</a>
+        <a href="play.html" data-page="play">플레이</a>
+        <a href="endings.html" data-page="endings">엔딩 도감</a>
+        <a href="guide.html" data-page="guide">신입생 가이드</a>
+      </div>
+    </div>
+  </nav>
+  <main class="container">
+    <h1>신입생 가이드</h1>
+    <p class="muted">게임 속 선택지들이 실제로는 어떤지, 선배 경험을 바탕으로 정리했어요.</p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="ssap">✈️ SSAP</button>
+      <button class="tab" data-tab="urp">🔬 학부연구생</button>
+      <button class="tab" data-tab="track">🧭 트랙</button>
+      <button class="tab" data-tab="seasonal">🏛️ 계절학기</button>
+      <button class="tab" data-tab="army">🪖 군대</button>
+      <button class="tab" data-tab="life">💙 생활 팁</button>
+    </div>
+
+    <div class="card tab-panel" id="panel-ssap">
+      <h2>SSAP, 언제 갈까?</h2>
+      <p>SSAP은 켄텍 학생들이 방학을 이용해 참여하는 프로그램이에요. 선배들은 <b>2학년 여름방학</b>에 가장 많이 다녀와요.</p>
+      <div class="tip">💡 정해진 정답 시기는 없어요. 1학년 때 학교에 적응한 뒤 가는 사람이 많지만, 연구나 다른 계획에 맞춰 시기를 정해도 괜찮아요.</div>
+      <p>게임에서는 어느 방학에든 한 번 갈 수 있고, 다녀오면 커리어와 인맥이 오르고 <b>해외 유학 엔딩</b>의 조건이 열려요.</p>
+    </div>
+
+    <div class="card tab-panel" id="panel-urp" hidden>
+      <h2>학부연구생, 언제 시작할까?</h2>
+      <p>보통 <b>2학년 겨울방학이나 3학년</b>부터 시작하지만, <b>1학년 때부터</b> 연구실에 들어가는 학생도 있어요. 켄텍은 학부생도 대학원 연구실에서 실제 연구에 참여할 기회가 많아요.</p>
+      <div class="tip">💡 관심 있는 교수님의 수업을 듣고 직접 찾아가 보는 게 가장 흔한 시작이에요. 일찍 시작하면 연구 경험이 쌓이지만 체력 관리가 중요해요.</div>
+      <p>게임에서는 1학년부터 학부연구생에 시간을 쓸 수 있고, 오래 할수록 <b>대학원생 엔딩</b>에 가까워져요.</p>
+    </div>
+
+    <div class="card tab-panel" id="panel-track" hidden>
+      <h2>어떤 분야를 공부할까?</h2>
+      <p>켄텍 에너지공학부 학생들은 다음 6개 분야를 중심으로 공부해요.</p>
+      <div class="grid grid-3" id="trackList"></div>
+      <div class="tip">💡 1학년 때 여러 기초 과목을 들어보고 흥미 있는 분야를 찾는 걸 추천해요. 게임에서는 2학년이 시작될 때 트랙을 골라요.</div>
+      <p class="notice">출처: <a href="https://www.etnews.com/20250206000127" target="_blank" rel="noopener" style="text-decoration:underline">전자신문, 선배에게 듣는 진학상담 한국에너지공대 에너지공학부 (2025.02.06)</a></p>
+    </div>
+
+    <div class="card tab-panel" id="panel-seasonal" hidden>
+      <h2>서울대 계절학기, 들어볼까?</h2>
+      <p>방학을 이용해 다른 대학의 계절학기를 듣는 선배들도 있어요. 부족한 학점을 채우거나, 학교에 없는 과목을 듣거나, 새로운 환경을 경험할 수 있어요.</p>
+      <div class="tip">💡 신청 시기와 학점 인정 여부는 매 학기 다를 수 있으니 꼭 학사 공지를 확인하세요.</div>
+      <p>게임에서는 방학에 고를 수 있고, 졸업에 필요한 수업 포인트와 학점이 함께 올라요.</p>
+    </div>
+
+    <div class="card tab-panel" id="panel-army" hidden>
+      <h2>군대는 언제 갈까?</h2>
+      <p>입대 시기는 사람마다 달라요. 1학년을 마치고 바로 가는 경우, 연구나 진로가 정해진 뒤 가는 경우 등 계획에 따라 선택해요.</p>
+      <div class="tip">💡 학부연구생이나 SSAP 같은 계획과 겹치지 않게 미리 그려보면 좋아요. 이 게임이 바로 그 연습이에요.</div>
+      <p>게임에서는 1학년을 마친 뒤부터 3학년 사이 방학에 입대할 수 있고, 2년이 흐른 뒤 복학해요.</p>
+    </div>
+
+    <div class="card tab-panel" id="panel-life" hidden>
+      <h2>살아남기 위한 생활 팁</h2>
+      <ul>
+        <li><b>체력과 멘탈도 스탯이에요.</b> 쉬는 시간을 계획에 넣으세요. 게임에서도 0이 되면 휴학해야 해요.</li>
+        <li><b>동아리와 기숙사 친구들</b>은 정보와 기회의 통로예요. 창업 제안도 대부분 여기서 시작돼요.</li>
+        <li><b>연애</b>도 대학생활의 일부예요. 다만 바빠지면 서운함이 쌓일 수 있어요.</li>
+        <li><b>모든 걸 다 할 수는 없어요.</b> 그래서 무엇을 먼저 할지 고르는 게 중요해요.</li>
+      </ul>
+    </div>
+
+    <p class="notice">※ 이 가이드는 재학생 경험을 바탕으로 한 참고용이에요. 정확한 학사 일정과 요건은 학교 공식 공지를 확인하세요.</p>
+  </main>
+  <footer class="footer">켄텍에서 살아남기 · KENTECH 6기 신입생을 위한 대학생활 시뮬레이터 · 학교 공식 서비스가 아닙니다</footer>
+  <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/guide.js"></script>
+</body>
+</html>

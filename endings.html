@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>엔딩 도감 | 켄텍에서 살아남기</title>
+  <meta name="description" content="켄텍 6기 신입생을 위한 선택 기반 대학생활 시뮬레이션">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="endings">
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="logo" href="index.html">켄텍에서 <span>살아남기</span></a>
+      <div class="nav-links">
+        <a href="index.html" data-page="home">홈</a>
+        <a href="play.html" data-page="play">플레이</a>
+        <a href="endings.html" data-page="endings">엔딩 도감</a>
+        <a href="guide.html" data-page="guide">신입생 가이드</a>
+      </div>
+    </div>
+  </nav>
+  <main class="container">
+    <h1>엔딩 도감</h1>
+    <p class="muted">지금까지 만난 엔딩이 여기에 쌓여요. 기록은 이 브라우저에만 저장돼요.</p>
+    <div class="progress-wrap">
+      <div class="bar"><div id="progressBar" style="width:0%"></div></div>
+      <b id="progressText">0 / 5</b>
+    </div>
+    <div class="grid grid-5" id="dex"></div>
+    <div style="margin-top:28px; display:flex; gap:12px; flex-wrap:wrap;">
+      <a class="btn" href="play.html">새 게임 하기</a>
+      <button class="btn ghost" id="resetBtn">도감 초기화</button>
+    </div>
+  </main>
+  <footer class="footer">켄텍에서 살아남기 · KENTECH 6기 신입생을 위한 대학생활 시뮬레이터 · 학교 공식 서비스가 아닙니다</footer>
+  <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/endings.js"></script>
+</body>
+</html>
