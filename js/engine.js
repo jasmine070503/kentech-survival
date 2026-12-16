@@ -8,11 +8,13 @@ const MAX_HALVES = 16;            // 8년 = 16개 반년
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 const round1 = (v) => Math.round(v * 10) / 10;
 
-function newGame(name, typeId) {
+function newGame(name, typeId, gender = "female", military = null) {
   const type = TYPES.find((t) => t.id === typeId);
   return {
     name: name || "새내기",
     typeId,
+    gender,
+    military: gender === "male" ? military : null, // { plan: "army" | "research", after: 2|4|6 }
     track: null,
     semester: 0,       // 마친 정규학기 수
     half: 0,           // 지나간 반년 수 (휴학, 군대 포함)
@@ -84,13 +86,17 @@ function applyAllocation(state, alloc) {
 }
 
 function eligibleEvents(state) {
-  return EVENTS.filter((e) => !(e.once && state.seenEvents.includes(e.id)) && e.cond(state));
+  const fresh = EVENTS.filter((e) => !state.seenEvents.includes(e.id) && e.cond(state));
+  if (fresh.length) return fresh;
+  // 모든 이벤트를 다 봤다면, 최근 4개를 제외하고 다시 등장
+  const recent = state.seenEvents.slice(-4);
+  return EVENTS.filter((e) => !recent.includes(e.id) && e.cond(state));
 }
 
 function pickEvent(state, rng = Math.random) {
   const list = eligibleEvents(state);
   // 조건부(특수) 이벤트가 있으면 더 자주 뜨게 가중치를 준다
-  const weighted = list.flatMap((e) => (e.once ? [e, e, e] : [e]));
+  const weighted = list.flatMap((e) => (e.cond.length ? [e, e, e] : [e]));
   return weighted[Math.floor(rng() * weighted.length)];
 }
 
@@ -147,6 +153,16 @@ function endure(state) {
   state.pendingGpa -= 0.3;
 }
 
+// 현역 입대를 고른 남학생이 정한 시기가 되었는지
+function armyDue(state) {
+  return !!state.military && state.military.plan === "army" && !state.flags.army
+    && state.semester === state.military.after;
+}
+
+function enlist(state) {
+  applyVacation(state, "army");
+}
+
 function applyVacation(state, vacId) {
   const v = VACATIONS.find((x) => x.id === vacId);
   const fx = {
@@ -162,7 +178,7 @@ function applyVacation(state, vacId) {
   if (vacId === "army") {
     state.flags.army = true;
     state.half += 4;
-    state.log.push({ label: "군 휴학", text: "🪖 2년간 군 복무 · 전역 후 복학" });
+    state.log.push({ label: "군 휴학 (2년)", text: "🪖 입대 → 전역 후 복학 · 4학기 동안 학교를 떠나 있었다" });
   } else {
     const season = state.semester % 2 === 1 ? "여름방학" : "겨울방학";
     state.log.push({ label: `${Math.min(Math.ceil(state.semester / 2), 4)}학년 ${season}`, text: `${v.emoji} ${v.name}` });
@@ -193,7 +209,8 @@ function endingScores(state) {
   const c = state.counters;
   const s = state.stats;
   return {
-    grad: s.research + c.research * 4 + (state.typeId === "labrat" ? 10 : 0),
+    grad: s.research + c.research * 4 + (state.typeId === "labrat" ? 10 : 0)
+      + (state.military && state.military.plan === "research" ? 30 : 0),
     startup: c.startup * 5 + s.social * 0.4 + c.contest * 10,
     abroad: c.ssap ? state.gpa * 25 + c.english * 10 + s.career * 0.5 + c.seasonal * 8 + 15 : -1,
     corp: state.gpa * 15 + s.career * 1 + c.intern * 10,
@@ -210,6 +227,9 @@ function badges(state) {
   const b = [];
   if (state.flags.couple) b.push("💙 켄텍 CC");
   if (state.flags.army) b.push("🪖 군필");
+  if (state.military && state.military.plan === "research") {
+    b.push(state.ending === "grad" ? "🔬 전문연구요원 복무" : "🪖 졸업 후 입대 예정");
+  }
   if (state.counters.ssap) b.push("✈️ SSAP 수료");
   if (state.counters.seasonal) b.push(`🏛️ 서울대 계절학기 ${state.counters.seasonal}회`);
   if (state.counters.leave) b.push(`😮‍💨 휴학 ${state.counters.leave}회`);
@@ -241,6 +261,6 @@ function recordEnding(state, endingId) {
 
 if (typeof module !== "undefined") {
   module.exports = { newGame, applyAllocation, pickEvent, applyChoice, finishSemester, needsLeave,
-    takeLeave, endure, applyVacation, setTrack, needsTrack, canGraduate, isTimeOver, decideEnding,
+    takeLeave, endure, applyVacation, armyDue, enlist, setTrack, needsTrack, canGraduate, isTimeOver, decideEnding,
     endingScores, semesterLabel };
 }

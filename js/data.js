@@ -94,11 +94,18 @@ const VACATIONS = [
     desc: "엄마 밥 먹고 회복해요.",
     available: () => true,
   },
-  {
-    id: "army", emoji: "🪖", name: "군 입대",
-    desc: "2년 휴학. 다녀오면 체력과 멘탈이 단단해져요.",
-    available: (s) => !s.flags.army && s.semester >= 2 && s.semester <= 6,
-  },
+];
+
+// 남학생 병역 계획
+const MILITARY_PLANS = [
+  { id: "army", emoji: "🪖", name: "현역 입대", desc: "학부 중에 2년 다녀와요. 다녀오면 체력·멘탈이 단단해져요." },
+  { id: "research", emoji: "🔬", name: "전문연구요원", desc: "대학원에 진학해 연구하며 복무해요. 대학원 엔딩에 유리해요." },
+];
+
+const ARMY_TIMINGS = [
+  { after: 2, name: "1학년 마치고", desc: "빨리 다녀오는 게 마음 편해" },
+  { after: 4, name: "2학년 마치고", desc: "기초는 다지고 갈래" },
+  { after: 6, name: "3학년 마치고", desc: "갈 수 있을 때까지 미룬다" },
 ];
 
 // KENTECH 에너지공학부 6대 분야 (출처: 전자신문 2025-02-06 기사)
@@ -145,7 +152,7 @@ const EVENTS = [
     ],
   },
   {
-    id: "gwangju", once: false,
+    id: "gwangju", once: true,
     cond: () => true,
     title: "주말의 유혹",
     text: "친구들이 광주에 놀러 가자고 한다. 내일은 퀴즈가 있다.",
@@ -195,7 +202,7 @@ const EVENTS = [
     ],
   },
   {
-    id: "midterm", once: false,
+    id: "midterm", once: true,
     cond: () => true,
     title: "중간고사 주간",
     text: "시험이 세 개 겹쳤다. 오늘 밤 어떻게 할까?",
@@ -205,7 +212,7 @@ const EVENTS = [
     ],
   },
   {
-    id: "festival", once: false,
+    id: "festival", once: true,
     cond: () => true,
     title: "학교 축제",
     text: "축제 주점에서 같이 일하자는 동아리 연락이 왔다.",
@@ -225,7 +232,7 @@ const EVENTS = [
     ],
   },
   {
-    id: "burnout", once: false,
+    id: "burnout", once: true,
     cond: (s) => s.stats.mental <= 30,
     title: "번아웃 경고",
     text: "아침에 눈을 떴는데 아무것도 하기 싫다.",
@@ -264,13 +271,53 @@ const EVENTS = [
     ],
   },
   {
-    id: "lab_night", once: false,
+    id: "lab_night", once: true,
     cond: (s) => s.counters.research >= 3,
     title: "실험이 또 실패했다",
     text: "새벽 1시, 세 번째 실험이 실패했다.",
     choices: [
       { text: "원인을 찾을 때까지 한다", effect: { research: 6, hp: -8 }, msg: "새벽 4시, 드디어 원인을 찾았다." },
       { text: "내일의 나에게 맡긴다", effect: { hp: 4, research: 1 }, msg: "자고 나니 아이디어가 떠올랐다." },
+    ],
+  },
+  {
+    id: "birthday", once: true,
+    cond: () => true,
+    title: "동기 생일파티",
+    text: "기숙사 휴게실에서 깜짝 생일파티가 열린다. 그런데 내일 아침 9시 수업이다.",
+    choices: [
+      { text: "끝까지 논다", effect: { social: 7, mental: 5, hp: -6 }, msg: "케이크 촛불만큼 추억이 쌓였다." },
+      { text: "축하만 하고 일찍 들어간다", effect: { social: 2, hp: 3 }, msg: "아침 수업엔 맑은 정신으로 출석했다." },
+    ],
+  },
+  {
+    id: "hackathon", once: true,
+    cond: (s) => s.semester >= 1,
+    title: "교내 해커톤",
+    text: "48시간 교내 해커톤 포스터가 붙었다. 상금도 있다.",
+    choices: [
+      { text: "팀을 꾸려 나간다", effect: { c_startup: 2, career: 5, hp: -8 }, msg: "밤샘 끝에 장려상! 창업 아이디어가 하나 생겼다." },
+      { text: "구경만 간다", effect: { social: 3 }, msg: "간식만 잔뜩 얻어왔다." },
+    ],
+  },
+  {
+    id: "freerider", once: true,
+    cond: () => true,
+    title: "조별과제 무임승차",
+    text: "조원 한 명이 단톡방에서 사라졌다. 발표는 다음 주다.",
+    choices: [
+      { text: "내가 다 한다", effect: { gpa: 0.1, hp: -6, mental: -4 }, msg: "점수는 지켰다. 마음은 지치지 않았다고 하면 거짓말이다." },
+      { text: "교수님께 솔직히 말씀드린다", effect: { mental: 3, social: -2 }, msg: "공정하게 정리됐다." },
+    ],
+  },
+  {
+    id: "cafeteria", once: true,
+    cond: () => true,
+    title: "학식 vs 배달",
+    text: "오늘 학식 메뉴가 별로다. 배달비는 4천 원.",
+    choices: [
+      { text: "배달 시킨다", effect: { money: -4, mental: 4 }, msg: "치킨은 언제나 옳다." },
+      { text: "그래도 학식", effect: { money: 2, hp: 2 }, msg: "의외로 먹을 만했다." },
     ],
   },
 ];

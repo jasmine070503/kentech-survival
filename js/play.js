@@ -39,7 +39,7 @@ function hud() {
     <div class="hud-head">
       <div class="hud-semester">${semesterLabel(state)}</div>
     </div>
-    <div class="hud-sub">${type.emoji} ${state.name} · ${type.name}${track ? " · " + track.name : ""}</div>
+    <div class="hud-sub">${state.gender === "male" ? "👨" : "👩"} ${state.name} · ${type.emoji} ${type.name}${track ? " · " + track.name : ""}</div>
     <div class="hud-sub">재학 ${Math.floor(state.half / 2) + 1}년차${state.flags.couple ? " · 💙 연애 중" : ""}${state.flags.army ? " · 🪖 군필" : ""}</div>
     <div class="gpa-box"><span>누적 학점</span><b>${state.gpaList.length ? state.gpa.toFixed(2) : "-"}</b></div>
     ${rows}
@@ -54,39 +54,73 @@ function withHud(inner) {
 // ---------- 1. 캐릭터 생성 ----------
 function renderCreate() {
   const preset = new URLSearchParams(location.search).get("type");
-  let selected = TYPES.some((t) => t.id === preset) ? preset : null;
+  const pick = { type: TYPES.some((t) => t.id === preset) ? preset : null, gender: null, plan: null, after: null };
 
   app.innerHTML = `<div class="screen">
     <h1>새내기 등록</h1>
-    <p class="muted">켄텍 6기 신입생이 된 걸 축하해요! 이름과 성향을 골라주세요.</p>
+    <p class="muted">켄텍 6기 신입생이 된 걸 축하해요! 나에 대해 알려주세요.</p>
     <div class="card" style="margin-bottom:20px">
       <label for="nameInput"><b>이름</b></label>
-      <input class="input" id="nameInput" maxlength="10" placeholder="예: 청미" style="margin-top:8px">
+      <input class="input" id="nameInput" maxlength="10" placeholder="예: 청미" style="margin:8px 0 20px">
+      <b>성별</b>
+      <div class="seg" id="genderSeg">
+        <button class="seg-btn" data-gender="female">👩 여자</button>
+        <button class="seg-btn" data-gender="male">👨 남자</button>
+      </div>
+      <div id="militaryBox" hidden>
+        <b style="display:block; margin-top:20px">병역은 어떻게 할까?</b>
+        <div class="option-grid" style="margin-top:8px">
+          ${MILITARY_PLANS.map((m) => `<button class="option" data-plan="${m.id}">
+            <div class="emoji">${m.emoji}</div><b>${m.name}</b><span>${m.desc}</span></button>`).join("")}
+        </div>
+        <div id="timingBox" hidden>
+          <b style="display:block; margin-top:20px">언제 입대할까?</b>
+          <div class="option-grid" style="margin-top:8px">
+            ${ARMY_TIMINGS.map((t) => `<button class="option" data-after="${t.after}">
+              <b>${t.name}</b><span>${t.desc}</span></button>`).join("")}
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="grid grid-4" id="typeGrid">
-      ${TYPES.map((t) => `<div class="card type-card ${t.id === selected ? "selected" : ""}" data-type="${t.id}">
+    <b>성향</b>
+    <div class="grid grid-4" id="typeGrid" style="margin-top:8px">
+      ${TYPES.map((t) => `<div class="card type-card ${t.id === pick.type ? "selected" : ""}" data-type="${t.id}">
         <div class="emoji-big">${t.emoji}</div><h3>${t.name}</h3>
         <div class="quote">"${t.quote}"</div><p>${t.desc}</p></div>`).join("")}
     </div>
     <div style="margin-top:24px; text-align:center">
-      <button class="btn" id="enterBtn" ${selected ? "" : "disabled"}>입학하기 🎒</button>
+      <button class="btn" id="enterBtn" disabled>입학하기 🎒</button>
+      <div class="muted" id="enterHint" style="font-size:14px; margin-top:8px"></div>
     </div>
   </div>`;
 
   const enterBtn = document.getElementById("enterBtn");
-  document.querySelectorAll(".type-card").forEach((card) => {
-    card.addEventListener("click", () => {
-      document.querySelectorAll(".type-card").forEach((c) => c.classList.remove("selected"));
-      card.classList.add("selected");
-      selected = card.dataset.type;
-      enterBtn.disabled = false;
-    });
-  });
+  const select = (selector, el) => {
+    document.querySelectorAll(selector).forEach((c) => c.classList.remove("selected"));
+    el.classList.add("selected");
+  };
+  const refresh = () => {
+    const militaryOk = pick.gender === "female" || (pick.gender === "male" && (pick.plan === "research" || (pick.plan === "army" && pick.after)));
+    document.getElementById("militaryBox").hidden = pick.gender !== "male";
+    document.getElementById("timingBox").hidden = pick.plan !== "army";
+    enterBtn.disabled = !(pick.type && militaryOk);
+    document.getElementById("enterHint").textContent = !pick.gender ? "성별을 골라주세요"
+      : !militaryOk ? (pick.plan === "army" ? "입대 시기를 골라주세요" : "병역 계획을 골라주세요")
+      : !pick.type ? "성향을 골라주세요" : "";
+  };
+
+  document.querySelectorAll("[data-type]").forEach((el) => el.addEventListener("click", () => { pick.type = el.dataset.type; select("[data-type]", el); refresh(); }));
+  document.querySelectorAll("[data-gender]").forEach((el) => el.addEventListener("click", () => { pick.gender = el.dataset.gender; select("[data-gender]", el); refresh(); }));
+  document.querySelectorAll("[data-plan]").forEach((el) => el.addEventListener("click", () => { pick.plan = el.dataset.plan; select("[data-plan]", el); refresh(); }));
+  document.querySelectorAll("[data-after]").forEach((el) => el.addEventListener("click", () => { pick.after = Number(el.dataset.after); select("[data-after]", el); refresh(); }));
+
   enterBtn.addEventListener("click", () => {
     const name = document.getElementById("nameInput").value.trim();
-    state = newGame(name, selected);
+    const military = pick.gender === "male" ? { plan: pick.plan, after: pick.plan === "army" ? pick.after : null } : null;
+    state = newGame(name, pick.type, pick.gender, military);
     setPhase("allocate");
   });
+  refresh();
 }
 
 // ---------- 2. 트랙 선택 (2학년 시작) ----------
@@ -219,7 +253,24 @@ function afterSemester() {
 function continueFlow() {
   if (isTimeOver(state) || state.semester >= 12) return finish();
   if (state.semester >= 8) return setPhase("graduation");
+  if (armyDue(state)) return setPhase("army");
   setPhase("vacation");
+}
+
+// ---------- 입대 (현역을 고른 남학생, 정한 시기에) ----------
+function renderArmy() {
+  withHud(`<div class="card event-card flip">
+    <div class="tag">입영 통지서</div>
+    <h2>🪖 입대할 날이 왔다</h2>
+    <p>계획한 대로 ${ARMY_TIMINGS.find((t) => t.after === state.military.after).name} 입대한다. 2년(4학기) 동안 학교를 떠나 있게 된다.</p>
+    <div class="choices"><button class="choice-btn" id="enlistBtn">경례! 다녀오겠습니다</button></div>
+  </div>`);
+  document.getElementById("enlistBtn").addEventListener("click", () => {
+    enlist(state);
+    showToast("2년 뒤... 전역을 축하해요! 🎉");
+    if (isTimeOver(state)) return finish();
+    setPhase("allocate");
+  });
 }
 
 // ---------- 6. 휴학 (체력·멘탈 바닥) ----------
@@ -343,7 +394,7 @@ function render() {
   if (!state) return renderCreate();
   const screens = {
     track: renderTrack, allocate: renderAllocate, event: renderEvent, result: renderResult,
-    leave: renderLeave, graduation: renderGraduation, vacation: renderVacation, ending: renderEnding,
+    leave: renderLeave, graduation: renderGraduation, army: renderArmy, vacation: renderVacation, ending: renderEnding,
   };
   (screens[state.phase] || renderAllocate)();
 }
