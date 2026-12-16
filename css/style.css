@@ -22,8 +22,17 @@ body {
   background: var(--bg);
   color: var(--text);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.7;
+  letter-spacing: -0.01em;
+  /* 한글이 단어 중간에서 끊기지 않게: 어절 단위로 줄바꿈 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
 }
+
+h1, h2, h3, .section-title { text-wrap: balance; line-height: 1.35; }
+p, li, .act-hint, .option span, .type-card p { text-wrap: pretty; }
+.br-desktop { display: inline; }
 
 a { color: inherit; text-decoration: none; }
 
@@ -87,7 +96,7 @@ a { color: inherit; text-decoration: none; }
 }
 .hero .eyebrow { color: var(--blue-sky); font-weight: 700; font-size: 15px; }
 .hero h1 { font-size: 44px; margin: 8px 0 12px; letter-spacing: -1px; line-height: 1.2; }
-.hero p { font-size: 18px; color: #DCE8FF; max-width: 560px; margin: 0 0 28px; }
+.hero p { font-size: 18px; line-height: 1.75; color: #DCE8FF; max-width: 34em; margin: 0 0 32px; }
 .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .hero .btn.ghost { color: #fff; border-color: rgba(255, 255, 255, 0.6); }
 .hero .btn.ghost:hover { background: rgba(255, 255, 255, 0.1); }
@@ -96,6 +105,7 @@ a { color: inherit; text-decoration: none; }
 .ending-teaser .q { font-size: 15px; font-weight: 700; margin-top: 10px; }
 .ending-teaser.locked .emoji-big { filter: grayscale(1); opacity: 0.35; }
 
+.card p { line-height: 1.75; }
 .step-num {
   width: 32px; height: 32px; border-radius: 50%; background: var(--blue-pale); color: var(--blue);
   display: flex; align-items: center; justify-content: center; font-weight: 800; margin-bottom: 10px;
@@ -255,12 +265,15 @@ a { color: inherit; text-decoration: none; }
 /* ---------- 반응형 ---------- */
 @media (max-width: 860px) {
   .play-layout { grid-template-columns: 1fr; }
+  .play-layout > section { order: -1; } /* 모바일에선 선택 화면을 스탯보다 먼저 */
   .grid-4, .grid-5 { grid-template-columns: repeat(2, 1fr); }
   .grid-3 { grid-template-columns: 1fr; }
   .hero { padding: 40px 24px; }
   .hero h1 { font-size: 32px; }
 }
 @media (max-width: 560px) {
+  .br-desktop { display: none; }
+  .hero p { font-size: 16px; }
   .nav-inner { flex-direction: column; height: auto; padding: 10px 12px; gap: 6px; }
   .nav-links a { padding: 6px 10px; font-size: 14px; }
   .grid-2 { grid-template-columns: 1fr; }
